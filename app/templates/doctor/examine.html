@@ -1,0 +1,418 @@
+{% extends "base.html" %}
+{% block title %}Chăm sóc bệnh nhân{% endblock %}
+{% block content %}
+<div class="max-w-6xl mx-auto px-4 py-8">
+    <button
+        id="viewHistoryButton"
+        class="bg-yellow-500 hover:bg-yellow-700 text-white py-2 px-4 rounded mb-4 transition duration-300 ease-in-out"
+    >
+        Xem Lịch Sử Khám Bệnh
+    </button>
+    <!-- Modal Lịch Sử Khám Bệnh -->
+    <div id="historyModal" class="fixed inset-0 bg-gray-500 bg-opacity-50 flex justify-center items-center hidden">
+    <div class="bg-white p-8 rounded-lg w-2/3 max-w-3xl">
+        <div class="flex justify-between items-center mb-4">
+            <h2 class="text-xl font-semibold text-gray-700">Lịch sử Khám Bệnh</h2>
+            <button id="closeHistoryModalButton" class="text-gray-500 hover:text-gray-700">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="space-y-4">
+            <div id="history-list" class="space-y-4">
+                <!-- Các cuộc hẹn sẽ được hiển thị ở đây -->
+            </div>
+        </div>
+    </div>
+</div>
+    <h2 class="text-2xl font-bold text-gray-900 mb-6">
+        Thông tin bệnh nhân: {{ appointment.first_name }} {{ appointment.last_name }}
+    </h2>
+
+    <!-- Thông tin cá nhân -->
+    <div class="bg-white shadow rounded-lg p-6 mb-6">
+        <h3 class="text-lg font-semibold mb-4">Thông tin cá nhân</h3>
+        <p>Giới tính:
+            {% if appointment.gender == 'male' %}
+                Nam
+            {% elif appointment.gender == 'female' %}
+                Nữ
+            {% else %}
+                Khác
+            {% endif %}
+        </p>
+        <p>
+            Ngày sinh: {{ appointment.date_of_birth.strftime('%d/%m/%Y') }}
+        </p>
+        <p>Địa chỉ: {{ appointment.address }}</p>
+    </div>
+
+    <!-- Tách triệu chứng và chẩn đoán ra thành một card riêng -->
+    <div class="bg-white shadow rounded-lg p-6 mb-6">
+        <h3 class="text-lg font-semibold mb-4">Triệu chứng và Chẩn đoán</h3>
+
+        <!-- Triệu chứng -->
+        <div class="mb-4">
+            <label
+                for="symptoms"
+                class="block text-sm font-medium text-gray-700"
+                >Triệu chứng:</label
+            >
+            <textarea
+                id="symptoms"
+                name="symptoms"
+                rows="4"
+                class="mt-1 block w-full border-2 border-gray-300 px-4 py-2 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500"
+                required
+            ></textarea>
+        </div>
+
+        <!-- Chẩn đoán -->
+        <div class="mb-4">
+            <label
+                for="diagnosis"
+                class="block text-sm font-medium text-gray-700"
+                >Chẩn đoán:</label
+            >
+            <textarea
+                id="diagnosis"
+                name="diagnosis"
+                rows="4"
+                class="mt-1 block w-full border-2 border-gray-300 px-4 py-2 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500"
+                required
+            ></textarea>
+        </div>
+    </div>
+
+    <!-- Kê toa thuốc - dạng bảng -->
+    <div class="bg-white shadow rounded-lg p-6 mb-6">
+        <h3 class="text-lg font-semibold mb-4">Kê toa thuốc</h3>
+
+        <!-- Nút Thêm thuốc -->
+        <button
+            id="addMedicationButton"
+            class="bg-green-500 hover:bg-green-700 text-white py-2 px-4 rounded mb-4 transition duration-300 ease-in-out"
+        >
+            Thêm thuốc
+        </button>
+
+        <!-- Bảng thuốc -->
+        <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50">
+                <tr>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tên thuốc</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Liều dùng</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Đơn vị</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Chống chỉ định</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Giá</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Số lượng</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Xóa</th>
+                </tr>
+            </thead>
+            <tbody id="medication-table-body" class="bg-white divide-y divide-gray-200">
+                <!-- Các thuốc được thêm vào sẽ hiển thị ở đây -->
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Lưu thông tin -->
+    <button
+        id="saveButton"
+        class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded transition duration-300 ease-in-out"
+    >
+        Lưu Thông Tin
+    </button>
+</div>
+
+<!-- Modal Tìm kiếm thuốc -->
+<div id="medicationModal" class="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 hidden">
+    <div class="bg-white rounded-lg p-6 w-96">
+        <h3 class="text-lg font-semibold mb-4">Tìm kiếm thuốc</h3>
+
+        <!-- Tìm kiếm thuốc -->
+        <input
+            type="text"
+            id="medication-search"
+            class="w-full border-2 border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent mb-4 transition duration-300"
+            placeholder="Nhập tên thuốc để tìm kiếm..."
+            oninput="searchMedication()"
+        />
+
+        <!-- Danh sách thuốc -->
+        <ul id="medication-list" class="mt-4 max-h-48 overflow-y-auto border-2 border-gray-200 rounded-lg shadow-md">
+            <!-- Danh sách thuốc từ hệ thống sẽ được hiển thị ở đây -->
+        </ul>
+
+        <!-- Nút Đồng ý -->
+        <div class="mt-4 flex justify-end">
+            <button
+                id="confirmAddMedication"
+                class="bg-blue-500 hover:bg-blue-700 text-white py-2 px-4 rounded transition duration-300 ease-in-out"
+            >
+                Đồng ý
+            </button>
+            <button
+                id="closeModalButton"
+                class="bg-gray-500 hover:bg-gray-700 text-white py-2 px-4 rounded ml-2 transition duration-300 ease-in-out"
+            >
+                Đóng
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+
+    let selectedMedications = []; // Danh sách thuốc đã chọn
+
+    // Mở modal khi nhấn nút Thêm thuốc
+    document.getElementById("addMedicationButton").addEventListener("click", function () {
+        document.getElementById("medicationModal").classList.remove("hidden");
+    });
+
+    // Đóng modal khi nhấn nút Đóng
+    document.getElementById("closeModalButton").addEventListener("click", function () {
+        document.getElementById("medicationModal").classList.add("hidden");
+    });
+
+    // Tìm kiếm thuốc trong danh sách
+    async function searchMedication() {
+        const searchValue = document.getElementById("medication-search").value.trim().toLowerCase();
+
+        if (!searchValue) return;
+
+        try {
+            const response = await fetch(`/doctor/search_medicines?search=${searchValue}`);
+            const data = await response.json();
+
+            if (data.error || data.message) {
+                console.log(data.message || data.error);
+                return;
+            }
+
+            const list = document.getElementById("medication-list");
+            list.innerHTML = ""; // Clear old results
+
+            data.forEach(medication => {
+                const li = document.createElement("li");
+                li.classList.add("px-4", "py-2", "border-b", "cursor-pointer", "hover:bg-gray-100", "transition", "duration-200");
+                li.textContent = medication.name;
+
+                li.addEventListener("click", function () {
+                    if (!selectedMedications.includes(medication)) {
+                        selectedMedications.push({ ...medication, quantity: 1 }); // Thêm thuốc và đặt số lượng mặc định là 1
+                        updateMedicationTable();
+                    }
+                });
+
+                list.appendChild(li);
+            });
+        } catch (error) {
+            console.error("Lỗi khi gọi API:", error);
+        }
+    }
+
+    // Cập nhật bảng thuốc đã chọn
+    function updateMedicationTable() {
+        const tableBody = document.getElementById("medication-table-body");
+        tableBody.innerHTML = ""; // Xóa bảng hiện tại
+
+        // Tạo nội dung HTML cho bảng thuốc đã chọn
+        // Chèn nội dung HTML vào bảng
+        tableBody.innerHTML = selectedMedications.map(medication => {
+            return `
+                <tr>
+                    <td class="px-6 py-4 whitespace-nowrap">${medication.name}</td>
+                    <td class="px-6 py-4 whitespace-nowrap">${medication.dosage || "N/A"}</td>
+                    <td class="px-6 py-4 whitespace-nowrap">${medication.unit || "N/A"}</td>
+                    <td class="px-6 py-4 whitespace-nowrap">${medication.contraindications || "N/A"}</td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        ${medication.price ? medication.price.toLocaleString() : "N/A"}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="flex items-center space-x-4">
+                            <button
+                                class="w-10 h-10 rounded-full flex items-center justify-center bg-red-500 text-white hover:bg-red-600 transition-colors duration-200 ease-in-out shadow-lg focus:outline-none"
+                                onclick="changeQuantity(${medication.id}, 'decrease')">
+                                <span class="text-2xl">-</span>
+                            </button>
+
+                            <span id="quantity-${medication.id}" class="text-sm font-semibold text-gray-800">${medication.quantity || 1}</span>
+
+                            <button
+                                class="w-10 h-10 rounded-full flex items-center justify-center bg-green-500 text-white hover:bg-green-600 transition-colors duration-200 ease-in-out shadow-lg focus:outline-none"
+                                onclick="changeQuantity(${medication.id}, 'increase')">
+                                <span class="text-2xl">+</span>
+                            </button>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <button class="text-red-600 hover:text-red-800 font-medium" onclick="deleteMedication(${medication.id})">Xóa</button>
+                    </td>
+                </tr>
+            `;
+        }).join('');
+    }
+
+    // Thay đổi số lượng thuốc
+    function changeQuantity(id, action) {
+        const medication = selectedMedications.find(med => med.id === id);
+        if (!medication) return;
+
+        if (action === 'increase') {
+            medication.quantity++;
+        } else if (action === 'decrease' && medication.quantity > 1) {
+            medication.quantity--;
+        }
+
+        updateMedicationTable();
+    }
+
+    // Xóa thuốc khỏi danh sách
+    function deleteMedication(id) {
+        selectedMedications = selectedMedications.filter(item => item.id !== id);
+        updateMedicationTable();
+    }
+
+    // Đồng ý và đóng modal
+    document.getElementById("confirmAddMedication").addEventListener("click", function () {
+        document.getElementById("medicationModal").classList.add("hidden");
+    });
+
+    document
+        .getElementById("saveButton")
+        .addEventListener("click", function () {
+            const symptoms = document.getElementById("symptoms").value;
+            const diagnosis = document.getElementById("diagnosis").value;
+            const data = {
+                symptoms: symptoms,
+                diagnosis: diagnosis,
+                prescriptions: selectedMedications.map(m => ({
+                    id: m.id,
+                    quantity: m.quantity,
+                    price: m.price,
+                    dosage: m.dosage,
+                    name: m.name
+                })),
+            };
+
+            console.log(data);
+            Swal.fire({
+                title: "Đang xử lý...",
+                allowOutsideClick: false,
+                didOpen: () => {
+                    Swal.showLoading();
+                },
+            });
+            const appointmentId = "{{ appointment.id }}";
+            fetch(`/doctor/complete_exam/${appointmentId}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(data)
+            })
+            .then(response => response.json())
+            .then(data => {
+                console.log('Success:', data);
+                Swal.fire({
+                    title: 'Thành công!',
+                    text: 'Đơn khám bệnh đã được xử lý.',
+                    icon: 'success',
+                    confirmButtonText: 'OK'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        window.location.href = '/doctor/patient-care';
+                    }
+                });
+            })
+            .catch((error) => {
+                console.error('Error:', error);
+                Swal.fire({
+                    title: 'Lỗi!',
+                    text: 'Đã có lỗi xảy ra: ' + error.message,
+                    icon: 'error',
+                    confirmButtonText: 'OK'
+                });
+            });
+        });
+    document.getElementById("viewHistoryButton").addEventListener("click", function () {
+    const patientId = "{{ appointment.patient_id }}";  // Lấy ID bệnh nhân từ template
+    fetch(`/doctor/get_patient_history/${patientId}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.message) {
+                Swal.fire({
+                    title: 'Thông báo!',
+                    text: data.message,
+                    icon: 'info',
+                    confirmButtonText: 'OK'
+                });
+                return;
+            }
+
+            // Cập nhật danh sách lịch sử khám bệnh
+            const historyList = document.getElementById("history-list");
+            historyList.innerHTML = "";  // Xóa danh sách cũ
+
+            data.forEach(appointment => {
+                const li = document.createElement("li");
+                li.classList.add("p-4", "border", "border-gray-300", "rounded-lg", "shadow-md");
+                li.innerHTML = `
+                    <div class="mb-3">
+                        <strong class="text-lg text-gray-800">Ngày khám:</strong>
+                        <span class="text-gray-600">${appointment.appointment_date}</span>
+                    </div>
+                    <div class="mb-3">
+                        <strong class="text-lg text-gray-800">Thời gian:</strong>
+                        <span class="text-gray-600">${appointment.appointment_time}</span>
+                    </div>
+                    <div class="mb-3">
+                        <strong class="text-lg text-gray-800">Bác sĩ:</strong>
+                        <span class="text-gray-600">${appointment.doctor_name}</span>
+                    </div>
+                    <div class="mb-3">
+                        <strong class="text-lg text-gray-800">Triệu chứng:</strong>
+                        <span class="text-gray-600">${appointment.symptoms || 'Chưa có thông tin'}</span>
+                    </div>
+                    <div class="mb-3">
+                        <strong class="text-lg text-gray-800">Chẩn đoán:</strong>
+                        <span class="text-gray-600">${appointment.diagnosis || 'Chưa có thông tin'}</span>
+                    </div>
+                    <div class="mb-3">
+                        <strong class="text-lg text-gray-800">Tổng tiền:</strong>
+                        <span class="text-gray-600">${appointment.total_amount ? appointment.total_amount + ' VND' : 'Chưa có thông tin'}</span>
+                    </div>
+                    <div class="mb-3">
+                        <strong class="text-lg text-gray-800">Thuốc đã kê toa:</strong>
+                        <ul class="list-disc pl-6">
+                            ${appointment.prescriptions.map(prescription => `
+                                <li class="text-gray-600">${prescription.medicine_name} - ${prescription.quantity} x ${prescription.price} VND</li>
+                            `).join('')}
+                        </ul>
+                    </div>
+                `;
+                historyList.appendChild(li);
+            });
+
+
+            // Hiển thị modal
+            document.getElementById("historyModal").classList.remove("hidden");
+        })
+        .catch(error => {
+            console.error("Lỗi khi lấy lịch sử khám bệnh:", error);
+            Swal.fire({
+                title: 'Lỗi!',
+                text: 'Đã có lỗi xảy ra khi lấy thông tin.',
+                icon: 'error',
+                confirmButtonText: 'OK'
+            });
+        });
+    });
+
+    // Đóng modal khi nhấn nút Đóng
+    document.getElementById("closeHistoryModalButton").addEventListener("click", function () {
+        document.getElementById("historyModal").classList.add("hidden");
+    });
+</script>
+
+{% endblock %}

@@ -1,0 +1,150 @@
+{% extends "base.html" %} {% block title %}Phân Bổ Lịch Khám{% endblock %} {%
+block content %}
+<div class="max-w-6xl mx-auto px-4 py-8">
+    <h2 class="text-2xl font-bold text-gray-900 mb-6">Phân Bổ Lịch Khám</h2>
+    <form id="allocateAppointmentsForm">
+        <div class="bg-white shadow-lg rounded-lg overflow-hidden">
+            <div class="p-6">
+                {% for appointment in appointments_details %}
+                <div
+                    class="border border-gray-300 rounded-lg p-4 mb-4 bg-gray-50"
+                >
+                    <h3 class="text-lg font-semibold text-gray-800">
+                        Lịch Khám ID: {{ appointment.id }}
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <p class="text-sm text-gray-600">
+                            Ngày:
+                            <span class="font-medium text-gray-800"
+                                >{{ appointment.appointment_date }}</span
+                            >
+                        </p>
+                        <p class="text-sm text-gray-600">
+                            Thời Gian:
+                            <span class="font-medium text-gray-800"
+                                >{{ appointment.appointment_time }}</span
+                            >
+                        </p>
+                        <p class="text-sm text-gray-600">
+                            Bệnh Nhân:
+                            <span class="font-medium text-gray-800"
+                                >{{ appointment.first_name }} {{
+                                appointment.last_name }}</span
+                            >
+                        </p>
+                    </div>
+                    <div class="mt-4">
+                        <label
+                            for="doctor_id_{{ appointment.id }}"
+                            class="block text-sm font-medium text-gray-700"
+                            >Chọn Bác Sĩ:</label
+                        >
+                        <select
+                            id="doctor_id_{{ appointment.id }}"
+                            name="doctor_id_{{ appointment.id }}"
+                            class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500"
+                            required
+                        >
+                            <option value="">-- Chọn Bác Sĩ --</option>
+                            {% for doctor in doctors %}
+                            <option value="{{ doctor.id }}">
+                                {{ doctor.first_name }} {{ doctor.last_name }} -
+                                {{ doctor.specialization }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                {% endfor %}
+                <div class="mt-4">
+                    <button
+                        type="submit"
+                        class="bg-blue-600 text-white px-4 py-2 rounded transition duration-200"
+                    >
+                        Phân Bổ
+                    </button>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<script>
+    const APPOINTMENTS_KEY = 'selected_appointments';
+
+    document
+        .getElementById("allocateAppointmentsForm")
+        .addEventListener("submit", function (event) {
+            event.preventDefault(); // Ngăn chặn form gửi đi nếu cần
+
+            const formData = new FormData(event.target);
+            const allocations = [];
+
+            formData.forEach((value, key) => {
+                if (key.startsWith("doctor_id_") && value) {
+                    const appointmentId = key.split("_")[2]; // Lấy ID cuộc hẹn
+                    allocations.push({
+                        appointment_id: appointmentId,
+                        doctor_id: value,
+                    });
+                }
+            });
+
+            if (allocations.length === 0) {
+                Swal.fire({
+                    title: "Lỗi!",
+                    text: "Vui lòng chọn bác sĩ cho tất cả các lịch khám.",
+                    icon: "error",
+                    confirmButtonText: "OK",
+                });
+                return;
+            }
+            // Show loading state
+            Swal.fire({
+                title: "Đang tạo lịch khám...",
+                allowOutsideClick: false,
+                didOpen: () => {
+                    Swal.showLoading();
+                },
+            });
+            fetch("/nurse/api/allocate_selected_appointments", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({
+                    allocations: allocations,
+                }),
+            })
+                .then((response) => {
+                    if (!response.ok) {
+                        // If response status is not 2xx, throw an error
+                        return response.json().then((errorData) => {
+                            throw new Error(errorData.message || 'An error occurred');
+                        });
+                    }
+                    return response.json(); // Return JSON data for a successful response
+                })
+                .then((data) => {
+                    localStorage.removeItem(APPOINTMENTS_KEY);
+                    Swal.fire({
+                        title: "Thành công!",
+                        text: data.message,
+                        icon: "success",
+                        timer: 1000,
+                    }).then(() => {
+                        // Redirect to next page
+                        window.location.href = "{{ url_for('nurse.appointments') }}";
+                    });
+                })
+                .catch((error) => {
+                    Swal.fire({
+                        title: "Lỗi!",
+                        text: error.message || "Đã xảy ra lỗi khi phân bổ lịch khám.",
+                        icon: "error",
+                        confirmButtonText: "OK",
+                    });
+                });
+        });
+</script>
+{% endblock %}

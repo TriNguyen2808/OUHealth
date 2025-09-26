@@ -1,0 +1,408 @@
+{% extends "base.html" %} {% block title %}Quản Lý Thuốc{% endblock %} {% block
+content %}
+<div class="max-w-6xl mx-auto px-4 py-8">
+    <h2 class="text-2xl font-bold text-gray-900 mb-6">Quản Lý Thuốc</h2>
+
+    <!-- Button to open the modal -->
+    <button
+        id="open-modal"
+        class="mb-4 bg-blue-600 text-white rounded-md p-2 hover:bg-blue-700 transition duration-200"
+    >
+        Thêm Thuốc Mới
+    </button>
+
+    <!-- Modal -->
+    <div
+        id="add-medicine-modal"
+        class="fixed inset-0 flex items-center justify-center z-50 hidden"
+    >
+        <div
+            class="modal-overlay absolute inset-0 bg-gray-500 opacity-75 transition-opacity"
+        ></div>
+        <div
+            class="modal-content bg-white rounded-lg overflow-hidden shadow-lg z-10 w-full max-w-lg transition-transform transform scale-95"
+        >
+            <div
+                class="modal-header p-4 border-b flex justify-between items-center"
+            >
+                <h3 class="text-lg font-semibold" id="modal-title">Thêm Thuốc Mới</h3>
+                <button
+                    id="close-modal"
+                    class="text-gray-500 hover:text-gray-700 focus:outline-none"
+                >
+                    &times;
+                </button>
+            </div>
+            <form id="add-medicine-form" class="p-4">
+				<input type="hidden" id="medicine-id">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label
+                            for="name"
+                            class="block text-sm font-medium text-gray-700"
+                            >Tên thuốc</label
+                        >
+                        <input
+                            type="text"
+                            id="name"
+                            placeholder="Tên thuốc"
+                            required
+                            class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-2"
+                        />
+                    </div>
+                    <div>
+                        <label
+                            for="ingredients"
+                            class="block text-sm font-medium text-gray-700"
+                            >Thành phần</label
+                        >
+                        <input
+                            type="text"
+                            id="ingredients"
+                            placeholder="Thành phần"
+                            required
+                            class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-2"
+                        />
+                    </div>
+                    <div>
+                        <label
+                            for="uses"
+                            class="block text-sm font-medium text-gray-700"
+                            >Công dụng</label
+                        >
+                        <input
+                            type="text"
+                            id="uses"
+                            placeholder="Công dụng"
+                            required
+                            class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-2"
+                        />
+                    </div>
+                    <div>
+                        <label
+                            for="indications"
+                            class="block text-sm font-medium text-gray-700"
+                            >Chỉ định</label
+                        >
+                        <input
+                            type="text"
+                            id="indications"
+                            placeholder="Chỉ định"
+                            required
+                            class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-2"
+                        />
+                    </div>
+                    <div>
+                        <label
+                            for="contraindications"
+                            class="block text-sm font-medium text-gray-700"
+                            >Chống chỉ định</label
+                        >
+                        <input
+                            type="text"
+                            id="contraindications"
+                            placeholder="Chống chỉ định"
+                            required
+                            class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-2"
+                        />
+                    </div>
+                    <div>
+                        <label
+                            for="dosage"
+                            class="block text-sm font-medium text-gray-700"
+                            >Liều dùng</label
+                        >
+                        <input
+                            type="text"
+                            id="dosage"
+                            placeholder="Liều dùng"
+                            required
+                            class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-2"
+                        />
+                    </div>
+                    <div>
+                        <label
+                            for="price"
+                            class="block text-sm font-medium text-gray-700"
+                            >Giá</label
+                        >
+                        <input
+                            type="number"
+                            id="price"
+                            placeholder="Giá"
+                            required
+                            class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-2"
+                        />
+                    </div>
+                    <div>
+                        <label
+                            for="notes"
+                            class="block text-sm font-medium text-gray-700"
+                            >Ghi chú</label
+                        >
+                        <input
+                            type="text"
+                            id="notes"
+                            placeholder="Ghi chú"
+                            class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-2"
+                        />
+                    </div>
+                    <div>
+                        <label
+                            for="image_url"
+                            class="block text-sm font-medium text-gray-700"
+                            >URL hình ảnh</label
+                        >
+                        <input
+                            type="text"
+                            id="image_url"
+                            placeholder="URL hình ảnh"
+                            class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-2"
+                        />
+                    </div>
+                    <div>
+                        <label
+                            for="unit"
+                            class="block text-sm font-medium text-gray-700"
+                            >Đơn vị</label
+                        >
+                        <select
+                            id="unit"
+                            required
+                            class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-2"
+                        >
+                            <option value="">Chọn đơn vị</option>
+                            <option value="viên">Viên</option>
+                            <option value="chai">Chai</option>
+                            <option value="vĩ">Vĩ</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label
+                            for="category_id"
+                            class="block text-sm font-medium text-gray-700"
+                            >Danh mục</label
+                        >
+                        <select
+                            id="category_id"
+                            required
+                            class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-2"
+                        >
+                            <option value="">Chọn danh mục</option>
+                            {% for category in categories %}
+                            <option value="{{ category.id }}">
+                                {{ category.name }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <button
+                    type="submit"
+                    class="mt-4 bg-blue-600 text-white rounded-md p-2 hover:bg-blue-700 transition duration-200"
+                >
+                    Lưu Thuốc
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <h3 class="text-lg font-semibold">Danh Sách Thuốc</h3>
+    <table id="medicine-table" class="min-w-full divide-y divide-gray-200">
+        <thead class="bg-gray-50">
+            <tr>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tên Thuốc</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Thành Phần</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Công Dụng</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Giá</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Liều Dùng</th>
+                <th
+                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                >
+                    Hành Động
+                </th>
+            </tr>
+        </thead>
+        <tbody id="medicine-body" class="bg-white divide-y divide-gray-200">
+            <!-- Dữ liệu thuốc sẽ được thêm vào đây bằng JavaScript -->
+        </tbody>
+    </table>
+
+    <!-- Phân Trang -->
+    <div id="pagination" class="mt-4 flex justify-between items-center">
+        <!-- Các liên kết phân trang sẽ được thêm vào đây bằng JavaScript -->
+    </div>
+</div>
+
+<script>
+    // Modal toggle
+    const openModalButton = document.getElementById("open-modal");
+    const closeModalButton = document.getElementById("close-modal");
+    const modal = document.getElementById("add-medicine-modal");
+
+    openModalButton.addEventListener("click", () => {
+        console.log("Open modal button clicked"); // Debugging line
+        modal.classList.remove("hidden");
+        modal.querySelector(".modal-content").classList.remove("scale-95"); // Remove scale effect
+    });
+
+    closeModalButton.addEventListener("click", () => {
+        modal.classList.add("hidden");
+    });
+
+    // Handle form submission
+    document.getElementById("add-medicine-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const id = document.getElementById('medicine-id').value; // Get the medicine ID
+		console.log(id)
+        const medicineData = {
+            name: document.getElementById("name").value,
+            ingredients: document.getElementById("ingredients").value,
+            uses: document.getElementById("uses").value,
+            indications: document.getElementById("indications").value,
+            contraindications: document.getElementById("contraindications").value,
+            dosage: document.getElementById("dosage").value,
+            price: document.getElementById("price").value,
+            notes: document.getElementById("notes").value,
+            image_url: document.getElementById("image_url").value,
+            unit: document.getElementById("unit").value,
+            category_id: document.getElementById("category_id").value,
+        };
+
+        let response;
+        if (id) {
+            // Update existing medicine
+            response = await fetch(`/admin/api/medicines/update/${id}`, {
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify(medicineData),
+            });
+        } else {
+            // Add new medicine
+            response = await fetch("/admin/api/medicines/add", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify(medicineData),
+            });
+        }
+
+        if (response.ok) {
+            fetchMedicines(); // Reload the medicines list
+            modal.classList.add("hidden"); // Close the modal
+            document.getElementById("add-medicine-form").reset(); // Reset the form
+        }
+    });
+
+    const fetchMedicines = async (page = 1) => {
+        const response = await fetch(`/admin/api/medicines?page=${page}`);
+        const data = await response.json();
+        const medicineBody = document.getElementById("medicine-body");
+        const pagination = document.getElementById("pagination");
+
+        // Xóa dữ liệu cũ
+        medicineBody.innerHTML = "";
+        pagination.innerHTML = "";
+
+        // Thêm dữ liệu thuốc vào bảng
+        data.medicines.forEach((medicine) => {
+            const row = document.createElement("tr");
+            row.innerHTML = `
+                <td class="px-6 py-4 whitespace-nowrap">${medicine.name}</td>
+                <td class="px-6 py-4 whitespace-nowrap">${medicine.ingredients}</td>
+                <td class="px-6 py-4 whitespace-nowrap">${medicine.uses}</td>
+                <td class="px-6 py-4 whitespace-nowrap">${medicine.price} VND</td>
+                <td class="px-6 py-4 whitespace-nowrap">${medicine.dosage}</td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                    <button onclick="editMedicine(${medicine.id})" class="text-indigo-600 hover:text-indigo-900">Sửa</button>
+                    <button onclick="confirmDelete(${medicine.id})" class="text-red-600 hover:text-red-900">Xóa</button>
+                </td>
+            `;
+            medicineBody.appendChild(row);
+        });
+
+        // Thêm phân trang
+        if (data.current_page > 1) {
+            const prevLink = document.createElement("a");
+            prevLink.href = "#";
+            prevLink.innerText = "Trang Trước";
+            prevLink.onclick = () => fetchMedicines(data.current_page - 1);
+            pagination.appendChild(prevLink);
+        }
+
+        const pageInfo = document.createElement("span");
+        pageInfo.innerText = `Trang ${data.current_page} trên ${data.total_pages}`;
+        pagination.appendChild(pageInfo);
+
+        if (data.current_page < data.total_pages) {
+            const nextLink = document.createElement("a");
+            nextLink.href = "#";
+            nextLink.innerText = "Trang Sau";
+            nextLink.onclick = () => fetchMedicines(data.current_page + 1);
+            pagination.appendChild(nextLink);
+        }
+    };
+
+	function confirmDelete(id) {
+        Swal.fire({
+            title: 'Bạn có chắc chắn muốn xóa thuốc này?',
+            text: "Hành động này không thể hoàn tác!",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            cancelButtonColor: '#3085d6',
+            confirmButtonText: 'Xóa',
+            cancelButtonText: 'Hủy'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                deleteMedicine(id);
+            }
+        });
+    }
+
+    const deleteMedicine = async (id) => {
+        const response = await fetch(`/admin/api/medicines/delete/${id}`, {
+            method: "DELETE",
+        });
+
+        if (response.ok) {
+            fetchMedicines(); // Reload the medicines list
+            Swal.fire(
+                'Đã xóa!',
+                'Thuốc đã được xóa.',
+                'success'
+            );
+        }
+    };
+
+    async function editMedicine(id) {
+        const response = await fetch(`/admin/api/medicines/${id}`);
+        const medicine = await response.json();
+
+        // Populate the modal with existing medicine data
+        document.getElementById('modal-title').innerText = 'Sửa Thuốc';
+        document.getElementById('medicine-id').value = medicine.id;
+        document.getElementById('name').value = medicine.name;
+        document.getElementById('ingredients').value = medicine.ingredients;
+        document.getElementById('uses').value = medicine.uses;
+        document.getElementById('indications').value = medicine.indications;
+        document.getElementById('contraindications').value = medicine.contraindications;
+        document.getElementById('dosage').value = medicine.dosage;
+        document.getElementById('price').value = medicine.price;
+        document.getElementById('notes').value = medicine.notes;
+        document.getElementById('image_url').value = medicine.image_url;
+        document.getElementById('unit').value = medicine.unit;
+        document.getElementById('category_id').value = medicine.category_id;
+
+        // Show the modal
+        const modal = document.getElementById('add-medicine-modal');
+        modal.classList.remove('hidden');
+    }
+
+    // Tải danh sách thuốc khi trang được tải
+    fetchMedicines();
+</script>
+{% endblock %}

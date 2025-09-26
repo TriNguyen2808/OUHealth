@@ -1,0 +1,235 @@
+{% extends "base.html" %} {% block title %}Lịch Khám Bệnh{% endblock %} {% block
+content %}
+<div class="max-w-6xl mx-auto px-4 py-8">
+    <h2 class="text-2xl font-bold text-gray-900 mb-6">
+        Lịch Khám Bệnh Của Bệnh Nhân
+    </h2>
+    <div class="mb-4 text-lg font-medium text-gray-800">
+        <p>Còn lại <span class="font-semibold text-red-500">{{ remaining_appointments }}</span> bệnh nhân có thể sắp xếp lịch khám hôm nay.</p>
+    </div>
+    <!-- Lọc theo Ngày -->
+    <form
+        method="GET"
+        action="{{ url_for('nurse.appointments') }}"
+        class="mb-4 flex items-center justify-center space-x-4"
+    >
+        <div class="flex-1 text-center">
+            <label for="date" class="block text-sm font-medium text-gray-700"
+                >Lọc theo Ngày:</label
+            >
+            <input
+                type="date"
+                id="date"
+                name="date"
+                value="{{ filter_date.strftime('%Y-%m-%d') }}"
+                class="mt-1 block w-40 mx-auto px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500"
+                onchange="this.form.submit()"
+            />
+        </div>
+    </form>
+
+    <!-- Bảng Lịch Khám -->
+    <form method="POST" action="{{ url_for('nurse.create_appointments') }}">
+        <input type="hidden" name="all_selected_appointments" id="all_selected_appointments" />
+        <div class="bg-white shadow rounded-lg overflow-hidden">
+            <div class="p-6">
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-gray-200 text-lg">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th
+                                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                >
+                                    Họ Tên Bệnh Nhân
+                                </th>
+                                <th
+                                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                >
+                                    Giới Tính
+                                </th>
+                                <th
+                                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                >
+                                    Ngày Sinh
+                                </th>
+                                <th
+                                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                >
+                                    Địa Chỉ
+                                </th>
+                                <th
+                                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                >
+                                    Ngày Khám
+                                </th>
+                                <th
+                                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                >
+                                    Thời Gian
+                                </th>
+                                <th
+                                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                >
+                                    Chọn
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white divide-y divide-gray-200">
+                            {% for appointment in appointments.items %}
+                            <tr>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm text-gray-900">
+                                        {{ appointment.first_name }} {{
+                                        appointment.last_name }}
+                                    </div>
+                                </td>
+                                <td
+                                    class="px-6 py-4 whitespace-nowrap text-sm text-gray-500"
+                                >
+                                    {% if appointment.gender == 'male' %} Nam {%
+                                    elif appointment.gender == 'female' %} Nữ {%
+                                    else %} Khác {% endif %}
+                                </td>
+                                <td
+                                    class="px-6 py-4 whitespace-nowrap text-sm text-gray-500"
+                                >
+                                    {{
+                                    appointment.date_of_birth.strftime('%d/%m/%Y')
+                                    }}
+                                </td>
+                                <td
+                                    class="px-6 py-4 whitespace-nowrap text-sm text-gray-500"
+                                >
+                                    {{ appointment.address }}
+                                </td>
+                                <td
+                                    class="px-6 py-4 whitespace-nowrap text-sm text-gray-500"
+                                >
+                                    {{
+                                    appointment.appointment_date.strftime('%d/%m/%Y')
+                                    }}
+                                </td>
+                                <td
+                                    class="px-6 py-4 whitespace-nowrap text-sm text-gray-500"
+                                >
+                                    {{ appointment.appointment_time }}
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <input
+                                        type="checkbox"
+                                        name="selected_appointments"
+                                        value="{{ appointment.id }}"
+                                        onchange="saveCheckboxState(this)"
+                                    />
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <div class="mt-4">
+                    <button
+                        type="submit"
+                        id="submitButton"
+                        class="bg-gray-400 text-white px-4 py-2 rounded"
+                        disabled
+                    >
+                        Tạo Lịch Khám
+                    </button>
+                </div>
+            </div>
+        </div>
+    </form>
+
+    <!-- Phân Trang -->
+    <div class="mt-4 flex justify-between items-center">
+        <div>
+            {% if appointments.has_prev %}
+            <a
+                href="{{ url_for('nurse.appointments', page=appointments.prev_num, date=filter_date) }}"
+                class="text-indigo-600 hover:text-indigo-900"
+                >Trang Trước</a
+            >
+            {% endif %}
+        </div>
+        <div>
+            <span class="text-sm text-gray-700"
+                >Trang {{ appointments.page }} trên {{ appointments.pages
+                }}</span
+            >
+        </div>
+        <div>
+            {% if appointments.has_next %}
+            <a
+                href="{{ url_for('nurse.appointments', page=appointments.next_num, date=filter_date) }}"
+                class="text-indigo-600 hover:text-indigo-900"
+                >Trang Sau</a
+            >
+            {% endif %}
+        </div>
+    </div>
+</div>
+<script>
+    const APPOINTMENTS_KEY = 'selected_appointments';
+    const MAX_SELECTION_LIMIT = "{{ remaining_appointments }}";
+    // Lưu trạng thái checkbox vào localStorage
+    function saveCheckboxState(checkbox) {
+        let selectedAppointments = JSON.parse(localStorage.getItem(APPOINTMENTS_KEY)) || [];
+
+        if (checkbox.checked) {
+            if (selectedAppointments.length >= MAX_SELECTION_LIMIT) {
+                checkbox.checked = false; // Uncheck the checkbox
+                Swal.fire({
+                    title: "Giới Hạn!",
+                    text: `Bạn chỉ có thể chọn tối đa ${MAX_SELECTION_LIMIT} lịch khám.`,
+                    icon: "warning",
+                    confirmButtonText: "OK",
+                });
+                return; // Do not add the appointment if the limit is reached
+            }
+            if (!selectedAppointments.includes(checkbox.value)) {
+                selectedAppointments.push(checkbox.value);
+            }
+        } else {
+            selectedAppointments = selectedAppointments.filter(id => id !== checkbox.value);
+        }
+        document.getElementById('all_selected_appointments').value = selectedAppointments.join(',');
+        localStorage.setItem(APPOINTMENTS_KEY, JSON.stringify(selectedAppointments));
+        toggleSubmitButton();
+    }
+
+    // Khôi phục trạng thái checkbox từ localStorage khi trang được load
+    window.onload = function() {
+        const selectedAppointments = JSON.parse(localStorage.getItem(APPOINTMENTS_KEY)) || [];
+        const checkboxes = document.querySelectorAll('input[name="selected_appointments"]');
+        
+        checkboxes.forEach(checkbox => {
+            if (selectedAppointments.includes(checkbox.value)) {
+                checkbox.checked = true;
+            }
+        });
+        document.getElementById('all_selected_appointments').value = selectedAppointments.join(',');
+
+        toggleSubmitButton();
+    };
+
+    // Bật/tắt nút submit dựa trên trạng thái checkbox
+    function toggleSubmitButton() {
+        const checkboxes = document.querySelectorAll(
+            'input[name="selected_appointments"]:checked'
+        );
+        const submitButton = document.getElementById("submitButton");
+
+        if (checkboxes.length > 0) {
+            submitButton.disabled = false;
+            submitButton.classList.remove('bg-gray-400');
+            submitButton.classList.add('bg-blue-500');
+        } else {
+            submitButton.disabled = true;
+            submitButton.classList.remove('bg-blue-500');
+            submitButton.classList.add('bg-gray-400');
+        }
+    }
+
+</script>
+{% endblock %}

@@ -1,0 +1,76 @@
+{% extends "base.html" %} {% block title %}Quản Lý Thuốc{% endblock %} {% block
+content %}
+<div class="max-w-6xl mx-auto px-4 py-8">
+
+    <h3 class="text-lg font-semibold">Danh Sách Thuốc</h3>
+    <table id="medicine-table" class="min-w-full divide-y divide-gray-200">
+        <thead class="bg-gray-50">
+            <tr>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tên Thuốc</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Thành Phần</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Công Dụng</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Giá</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Liều Dùng</th>
+            </tr>
+        </thead>
+        <tbody id="medicine-body" class="bg-white divide-y divide-gray-200">
+            <!-- Dữ liệu thuốc sẽ được thêm vào đây bằng JavaScript -->
+        </tbody>
+    </table>
+
+    <!-- Phân Trang -->
+    <div id="pagination" class="mt-4 flex justify-between items-center">
+        <!-- Các liên kết phân trang sẽ được thêm vào đây bằng JavaScript -->
+    </div>
+</div>
+
+<script>
+
+    const fetchMedicines = async (page = 1) => {
+        const response = await fetch(`/admin/api/medicines?page=${page}`);
+        const data = await response.json();
+        const medicineBody = document.getElementById("medicine-body");
+        const pagination = document.getElementById("pagination");
+
+        // Xóa dữ liệu cũ
+        medicineBody.innerHTML = "";
+        pagination.innerHTML = "";
+
+        // Thêm dữ liệu thuốc vào bảng
+        data.medicines.forEach((medicine) => {
+            const row = document.createElement("tr");
+            row.innerHTML = `
+                <td class="px-6 py-4 whitespace-nowrap">${medicine.name}</td>
+                <td class="px-6 py-4 whitespace-nowrap">${medicine.ingredients}</td>
+                <td class="px-6 py-4 whitespace-nowrap">${medicine.uses}</td>
+                <td class="px-6 py-4 whitespace-nowrap">${medicine.price} VND</td>
+                <td class="px-6 py-4 whitespace-nowrap">${medicine.dosage}</td>
+            `;
+            medicineBody.appendChild(row);
+        });
+
+        // Thêm phân trang
+        if (data.current_page > 1) {
+            const prevLink = document.createElement("a");
+            prevLink.href = "#";
+            prevLink.innerText = "Trang Trước";
+            prevLink.onclick = () => fetchMedicines(data.current_page - 1);
+            pagination.appendChild(prevLink);
+        }
+
+        const pageInfo = document.createElement("span");
+        pageInfo.innerText = `Trang ${data.current_page} trên ${data.total_pages}`;
+        pagination.appendChild(pageInfo);
+
+        if (data.current_page < data.total_pages) {
+            const nextLink = document.createElement("a");
+            nextLink.href = "#";
+            nextLink.innerText = "Trang Sau";
+            nextLink.onclick = () => fetchMedicines(data.current_page + 1);
+            pagination.appendChild(nextLink);
+        }
+    };
+    // Tải danh sách thuốc khi trang được tải
+    fetchMedicines();
+</script>
+{% endblock %}

@@ -1,0 +1,245 @@
+{% extends "base.html" %} {% block title %}Admin Dashboard{% endblock %} {%
+block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <h1 class="text-3xl font-bold text-gray-900 mb-8">Admin Dashboard</h1>
+
+    <!-- Stats Grid -->
+    <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 mb-8">
+        <!-- Users Stats -->
+        <div class="bg-white overflow-hidden shadow rounded-lg">
+            <div class="p-5">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <svg
+                            class="h-6 w-6 text-gray-400"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                        >
+                            <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                stroke-width="2"
+                                d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"
+                            />
+                        </svg>
+                    </div>
+                    <div class="ml-5 w-0 flex-1">
+                        <dl>
+                            <dt
+                                class="text-sm font-medium text-gray-500 truncate"
+                            >
+                                Tổng User trên hệ thống
+                            </dt>
+                            <dd class="flex items-baseline">
+                                <div
+                                    class="text-2xl font-semibold text-gray-900"
+                                >
+                                    {{ total_users }}
+                                </div>
+                            </dd>
+                        </dl>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <div class="flex justify-between text-sm">
+                        <span class="text-gray-500"
+                            >Bệnh nhân: {{ total_patients }}</span
+                        >
+                        <span class="text-gray-500"
+                            >Bác sĩ: {{ total_doctors }}</span
+                        >
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Appointments Stats -->
+        <div class="bg-white overflow-hidden shadow rounded-lg">
+            <div class="p-5">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <svg
+                            class="h-6 w-6 text-gray-400"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                        >
+                            <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                stroke-width="2"
+                                d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+                            />
+                        </svg>
+                    </div>
+                    <div class="ml-5 w-0 flex-1">
+                        <dl>
+                            <dt
+                                class="text-sm font-medium text-gray-500 truncate"
+                            >
+                                Tổng lịch khám
+                            </dt>
+                            <dd class="flex items-baseline">
+                                <div
+                                    class="text-2xl font-semibold text-gray-900"
+                                >
+                                    {{ total_appointments }}
+                                </div>
+                            </dd>
+                        </dl>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <div class="flex justify-between text-sm">
+                        <span class="text-gray-500"
+                            >Chờ xử lý: {{ pending_appointments }}</span
+                        >
+                        <span class="text-gray-500"
+                            >Đã xử lý: {{ completed_appointments }}</span
+                        >
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Upcoming Appointments -->
+    <div class="bg-white shadow rounded-lg mb-8">
+        <div class="px-4 py-5 border-b border-gray-200 sm:px-6">
+            <h3 class="text-lg leading-6 font-medium text-gray-900">
+                Các lịch khám sắp tới
+            </h3>
+        </div>
+        <div class="px-4 py-5 sm:p-6">
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th
+                                class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                            >
+                                Bệnh nhân
+                            </th>
+                            <th
+                                class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                            >
+                                Ngày đặt khám
+                            </th>
+                            <th
+                                class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                            >
+                                Thời gian
+                            </th>
+                            <th
+                                class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                            >
+                                Trạng thái
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200">
+                        {% for appointment in upcoming_appointments %}
+                        <tr>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="text-sm text-gray-900">
+                                    {{ appointment.first_name }} {{
+                                    appointment.last_name }}
+                                </div>
+                                <div class="text-sm text-gray-500">
+                                    {{ appointment.email }}
+                                </div>
+                            </td>
+                            <td
+                                class="px-6 py-4 whitespace-nowrap text-sm text-gray-500"
+                            >
+                                {{ appointment.appointment_date.strftime('%b %d,
+                                %Y') }}
+                            </td>
+                            <td
+                                class="px-6 py-4 whitespace-nowrap text-sm text-gray-500"
+                            >
+                                {{ appointment.appointment_time }}
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <span
+                                    class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full {% if appointment.status == 'pending' %}bg-yellow-100 text-yellow-800 {% elif appointment.status == 'completed' %}bg-green-100 text-green-800 {% else %}bg-gray-100 text-gray-800{% endif %}"
+                                >
+                                    {% if appointment.status == 'pending' %} Chờ
+                                    xử lý {% else %} Đã xử lý {% endif %}
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Daily Stats Chart -->
+    <div class="bg-white shadow rounded-lg">
+        <div class="px-4 py-5 border-b border-gray-200 sm:px-6">
+            <h3 class="text-lg leading-6 font-medium text-gray-900">
+                Biểu đồ doanh thu trong năm
+            </h3>
+        </div>
+        <div class="p-6">
+            <canvas id="revenueChart"></canvas>
+        </div>
+    </div>
+</div>
+{% endblock %} {% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        var ctx = document.getElementById('revenueChart').getContext('2d');
+
+        // Dữ liệu từ backend
+        var labels = {{ labels | tojson }};  // Chuyển labels (tháng) từ Python sang JSON
+        var revenueData = {{ revenue_data | tojson }};  // Chuyển doanh thu từ Python sang JSON
+
+        // Sử dụng Intl.NumberFormat để định dạng doanh thu với dấu phân cách hàng nghìn
+        var formattedRevenueData = revenueData.map(function(amount) {
+            return new Intl.NumberFormat('vi-VN').format(amount);  // Định dạng doanh thu theo định dạng Việt Nam
+        });
+
+        var revenueChart = new Chart(ctx, {
+            type: 'line',  // Loại biểu đồ: đường (line)
+            data: {
+                labels: labels,  // Các nhãn là tháng
+                datasets: [{
+                    label: 'Doanh Thu',  // Tiêu đề của biểu đồ
+                    data: revenueData,  // Dữ liệu doanh thu
+                    borderColor: 'rgba(75, 192, 192, 1)',  // Màu đường
+                    backgroundColor: 'rgba(75, 192, 192, 0.2)',  // Màu nền cho đường
+                    fill: true,  // Tô màu nền dưới đường
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'top',  // Vị trí legend
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(tooltipItem) {
+                                // Hiển thị doanh thu có dấu phân cách hàng nghìn
+                                return new Intl.NumberFormat('vi-VN').format(tooltipItem.raw) + ' VND';  // Hiển thị doanh thu kèm đơn vị
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true  // Đảm bảo trục y bắt đầu từ 0
+                    }
+                }
+            }
+        });
+    });
+</script>
+
+{% endblock %}

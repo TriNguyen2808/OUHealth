@@ -1,0 +1,309 @@
+{% extends "base.html" %} 
+{% block title %}
+Đặt Lịch Hẹn
+{% endblock %} 
+{% block content %}
+<div class="max-w-4xl mx-auto px-4 py-8">
+    <div class="bg-white shadow rounded-lg">
+        <div class="p-6">
+            <h2 class="text-2xl font-bold text-gray-900 mb-6">
+                Đặt Lịch Hẹn
+            </h2>
+
+            <form id="appointmentForm" class="space-y-6">
+                <!-- Personal Information Section -->
+                <div class="bg-gray-50 p-4 rounded-lg">
+                    <h3 class="text-lg font-medium text-gray-900 mb-4">
+                        Thông Tin Cá Nhân
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- First Name -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Họ</label>
+                            <input
+                                type="text"
+                                name="first_name"
+                                value="{{ current_user.first_name }}"
+                                class="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500"
+                            />
+                        </div>
+
+                        <!-- Last Name -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Tên</label>
+                            <input
+                                type="text"
+                                name="last_name"
+                                value="{{ current_user.last_name }}"
+                                class="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500"
+                            />
+                        </div>
+
+                        <!-- Date of Birth -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Ngày Sinh</label>
+                            <input
+                                type="date"
+                                name="date_of_birth"
+                                value="{{ current_user.date_of_birth.strftime('%Y-%m-%d') if current_user.date_of_birth }}"
+                                class="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500"
+                            />
+                        </div>
+
+                        <!-- Gender -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Giới tính</label
+                            >
+                            <select name="gender" 
+                                    class="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500" 
+                                    required>
+                                <option value="male" {% if current_user.gender == 'male' %}selected{% endif %}>Nam</option>
+                                <option value="female" {% if current_user.gender == 'female' %}selected{% endif %}>Nữ</option>
+                                <option value="other" {% if current_user.gender == 'other' %}selected{% endif %}>Khác</option>
+                            </select>
+                        </div>
+
+                        <!-- Email -->
+                        <div>
+                            <label
+                                class="block text-sm font-medium text-gray-700 mb-1"
+                                >Email</label
+                            >
+                            <input
+                                type="email"
+                                name="email"
+                                value="{{ current_user.email }}"
+                                class="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500"
+                            />
+                        </div>
+
+                        <!-- Phone -->
+                        <div>
+                            <label
+                                class="block text-sm font-medium text-gray-700 mb-1"
+                                >Số Điện Thoại</label
+                            >
+                            <input
+                                type="tel"
+                                name="phone"
+                                value="{{ current_user.phone }}"
+                                class="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500"
+                            />
+                        </div>
+
+                        <!-- Address -->
+                        <div class="md:col-span-2">
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Địa Chỉ</label>
+                            <textarea
+                                name="address"
+                                rows="2"
+                                class="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500"
+                            >{{ current_user.address }}</textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Appointment Details Section -->
+                <div class="bg-gray-50 p-4 rounded-lg">
+                    <h3 class="text-lg font-medium text-gray-900 mb-4">
+                        Chi Tiết Lịch Hẹn
+                    </h3>
+
+                    <!-- Date Selection -->
+                    <div class="mb-6">
+                        <label
+                            class="block text-sm font-medium text-gray-700 mb-2"
+                            >Chọn Ngày</label
+                        >
+                        <div
+                            class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4"
+                        >
+                            {% for date in available_dates %}
+                            <button
+                                type="button"
+                                data-date="{{ date.strftime('%Y-%m-%d') }}"
+                                class="date-btn px-4 py-2 border border-gray-300 rounded-md text-center hover:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                            >
+                                {{ date.strftime('%d-%m-%Y') }}
+                            </button>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <!-- Time Selection -->
+                    <div class="mb-6 hidden" id="timeSlotSection">
+                        <label
+                            class="block text-sm font-medium text-gray-700 mb-2"
+                            >Chọn Giờ</label
+                        >
+                        <div
+                            class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4"
+                        >
+                            {% for time in time_slots %}
+                            <button
+                                type="button"
+                                data-time="{{ time }}"
+                                class="time-btn px-4 py-2 border border-gray-300 rounded-md text-center hover:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                            >
+                                {{ time }}
+                            </button>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Hidden inputs for selected date and time -->
+                <input
+                    type="hidden"
+                    name="appointment_date"
+                    id="appointmentDate"
+                />
+                <input
+                    type="hidden"
+                    name="appointment_time"
+                    id="appointmentTime"
+                />
+
+                <!-- Submit Button -->
+                <div class="flex justify-end">
+                    <button
+                        type="submit"
+                        class="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                        disabled
+                        id="submitBtn"
+                    >
+                        Đặt Lịch
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %} {% block scripts %}
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const form = document.getElementById("appointmentForm");
+        const dateButtons = document.querySelectorAll(".date-btn");
+        const timeButtons = document.querySelectorAll(".time-btn");
+        const timeSlotSection = document.getElementById("timeSlotSection");
+        const submitBtn = document.getElementById("submitBtn");
+        const appointmentDate = document.getElementById("appointmentDate");
+        const appointmentTime = document.getElementById("appointmentTime");
+
+        // Date selection
+        dateButtons.forEach((button) => {
+            button.addEventListener("click", async function () {
+                // Reset previous selections
+                dateButtons.forEach((btn) =>
+                    btn.classList.remove("bg-indigo-500", "text-white")
+                );
+                timeButtons.forEach((btn) => {
+                    btn.classList.remove("bg-indigo-500", "text-white");
+                    btn.disabled = false;
+                });
+                submitBtn.disabled = true;
+                appointmentTime.value = "";
+
+                // Set selected date
+                this.classList.add("bg-indigo-500", "text-white");
+                appointmentDate.value = this.dataset.date;
+
+                // Show time slots
+                timeSlotSection.classList.remove("hidden");
+
+                // Check available slots
+                try {
+                    const response = await fetch(
+                        "{{ url_for('appointment.check_slots') }}",
+                        {
+                            method: "POST",
+                            headers: {
+                                "Content-Type": "application/json",
+                            },
+                            body: JSON.stringify({ date: this.dataset.date }),
+                        }
+                    );
+
+                    const data = await response.json();
+
+                    // Disable booked slots
+                    timeButtons.forEach((btn) => {
+                        if (data.booked_slots.includes(btn.dataset.time)) {
+                            btn.disabled = true;
+                            btn.classList.add(
+                                "bg-gray-200",
+                                "cursor-not-allowed"
+                            );
+                        } else {
+                            btn.classList.remove(
+                                "bg-gray-200",
+                                "cursor-not-allowed"
+                            );
+                        }
+                    });
+                } catch (error) {
+                    console.error("Error checking slots:", error);
+                }
+            });
+        });
+
+        // Time selection
+        timeButtons.forEach((button) => {
+            button.addEventListener("click", function () {
+                if (this.disabled) return;
+
+                timeButtons.forEach((btn) =>
+                    btn.classList.remove("bg-indigo-500", "text-white")
+                );
+                this.classList.add("bg-indigo-500", "text-white");
+                appointmentTime.value = this.dataset.time;
+                submitBtn.disabled = false;
+            });
+        });
+
+        // Form submission
+        form.addEventListener("submit", async function (e) {
+            e.preventDefault();
+
+            const formData = new FormData(this);
+            const jsonData = Object.fromEntries(formData.entries());
+
+            try {
+                const response = await fetch(
+                    "{{ url_for('appointment.book_appointment') }}",
+                    {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                        },
+                        body: JSON.stringify(jsonData),
+                    }
+                );
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    Swal.fire({
+                        icon: "success",
+                        title: "Success!",
+                        text: "Đặt Lịch Thành Công",
+                        confirmButtonText: "OK",
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            window.location.href = "{{ url_for('main.home') }}";
+                        }
+                    });
+                } else {
+                    throw new Error(data.message);
+                }
+            } catch (error) {
+                Swal.fire({
+                    icon: "error",
+                    title: "Error!",
+                    text: error.message,
+                });
+            }
+        });
+    });
+</script>
+{% endblock %}

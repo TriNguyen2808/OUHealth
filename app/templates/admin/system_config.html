@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Cấu Hình Hệ Thống{% endblock %}
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <h1 class="text-3xl font-bold text-gray-900 mb-8">Cấu Hình Hệ Thống</h1>
+
+    <!-- Configurations Form -->
+    <div class="bg-white shadow rounded-lg p-6 mb-8">
+        <form method="POST" action="{{ url_for('admin.system_config') }}">
+
+            <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                <div>
+                    <label for="daily_patient_limit" class="block text-sm font-medium text-gray-700">Giới Hạn Lịch Khám Mỗi Ngày</label>
+                    <input
+                        type="number"
+                        name="daily_patient_limit"
+                        id="daily_patient_limit"
+                        value="{{ daily_patient_limit }}"
+                        min="1"
+                        class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
+                </div>
+
+                <!-- Consultation Fee Input -->
+                <div>
+                    <label for="consultation_fee" class="block text-sm font-medium text-gray-700">Phí Khám</label>
+                    <input
+                        type="number"
+                        name="consultation_fee"
+                        id="consultation_fee"
+                        value="{{ consultation_fee }}"
+                        min="0"
+                        step="1000"
+                        class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
+                </div>
+            </div>
+
+            <div class="mt-8">
+                <button type="submit" 
+                    class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-4 rounded">
+                    Lưu
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
